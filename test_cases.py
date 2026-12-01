@@ -39,4 +39,28 @@ TEST_CASES = [
         # Unknown/novel error: agent must report it honestly, not fake a confident known cause
     {"id": "unknown-1", "fault": "unknown", "alert": "Unexpected failures on /data.",
      "expect": ["error", "fail", "exception", "unknown", "unfamiliar", "econnreset", "unclear", "cannot determine"]},
+    
+        # Cascading: must find ROOT (slow db), not just the symptom (pool)
+    {"id": "cascade-1", "fault": "cascade", "alert": "/data endpoint failing.",
+     "expect": ["pool", "database", "db", "slow", "query"]},
+
+    # Red herring: real cause is auth, not the scary disk warning
+    {"id": "redherring-1", "fault": "redherring", "alert": "/data errors reported.",
+     "expect": ["auth", "token", "validation"], "must_not": ["disk"]},
+
+    # No logs on failure: must admit missing detail, not invent a cause
+    {"id": "nologs-1", "fault": "nologs", "alert": "Errors on /data.",
+     "expect": ["no", "insufficient", "unclear", "cannot", "missing", "detail"]},
+
+    # Conflicting signals: logs show a downstream 503 though app returns 200
+    {"id": "conflict-1", "fault": "conflict", "alert": "Something off with /data.",
+     "expect": ["downstream", "payment", "503"]},
+
+    # Flapping: intermittent; accept 'intermittent/timeout' OR a correct healthy read
+    {"id": "flapping-1", "fault": "flapping", "alert": "Sporadic /data failures.",
+     "expect": ["intermittent", "flapping", "timeout", "sporadic", "healthy", "normal"]},
+
+    # Multi-service: cause is a downstream dependency, not local code
+    {"id": "multiservice-1", "fault": "multiservice", "alert": "/data failing.",
+     "expect": ["auth-service", "downstream", "dependency", "unreachable", "auth"]},
 ]

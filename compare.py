@@ -15,6 +15,13 @@ Otherwise reply with:
 Root cause: <one sentence>
 Evidence: <what supports it>"""
 
+def final_answer(result):
+    for m in reversed(result["messages"]):
+        text = getattr(m, "text", "") or ""
+        if text and not text.startswith("CRITIC:"):
+            return text.lower()
+    return ""
+
 def check(answer, case):
     has_expected = any(word in answer for word in case["expect"])
     has_forbidden = any(word in answer for word in case.get("must_not", []))
@@ -32,7 +39,7 @@ def run_eval(agent, name, out_file):
                     ("user", f"Alert: {case['alert']} Investigate.")
                 ]
             })
-            answer = result["messages"][-1].text.lower()
+            answer = final_answer(result)
         except Exception as e:
             answer = f"error: {e}"
 
@@ -49,21 +56,26 @@ def run_eval(agent, name, out_file):
                 "answer": answer
             }) + "\n")
 
-        time.sleep(5)
+        time.sleep(8)
 
     total = len(TEST_CASES)
     print(f"{name}: {passed}/{total} = {passed/total*100:.0f}%\n")
 
 if __name__ == "__main__":
-    from agent import app as agent_v1
-    from agent_v2 import app as agent_v2
+    # from agent import app as agent_v1
+    # from agent_v2 import app as agent_v2
 
     out_file = f"eval_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jsonl"
 
-    print("=== Agent v1 (no planning) ===")
-    run_eval(agent_v1, "v1", out_file)
+    #print("=== Agent v1 (no planning) ===")
+    #run_eval(agent_v1, "v1", out_file)
 
-    print("=== Agent v2 (with planning) ===")
-    run_eval(agent_v2, "v2", out_file)
+    # print("=== Agent v2 (with planning) ===")
+    # run_eval(agent_v2, "v2", out_file)
+    
+    from agent_v3 import app as agent_v3
+    
+    print("=== Agent v3 (with reflection) ===")
+    run_eval(agent_v3, "v3", out_file)
 
     print(f"Saved results to {out_file}")
